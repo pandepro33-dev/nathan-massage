@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Nathan Massage Guide</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f6f1eb;
+    padding: 15px;
+}
+
+.container {
+    max-width: 600px;
+    margin: auto;
+}
+
+h1 {
+    text-align: center;
+}
+
+.subtitle {
+    text-align: center;
+    font-size: 14px;
+    margin-bottom: 15px;
+}
+
+input, select, button {
+    width: 100%;
+    padding: 12px;
+    font-size: 16px;
+    margin-top: 8px;
+}
+
+button {
+    background: #8b5e3c;
+    color: white;
+    border: none;
+    border-radius: 8px;
+}
+
+.timer {
+    font-size: 42px;
+    text-align: center;
+    margin: 15px 0;
+    font-weight: bold;
+}
+
+.box {
+    background: white;
+    padding: 15px;
+    border-radius: 10px;
+    margin-top: 15px;
+}
+
+.step-title {
+    font-weight: bold;
+    text-align: center;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>Nathan Massage Guide</h1>
+<div class="subtitle">Panduan Pijat Bali & Prancis</div>
+
+<label>Durasi Total (menit)</label>
+<input type="number" id="duration" value="60">
+
+<label>Jenis Massage</label>
+<select id="massageType">
+    <option value="bali">Bali Massage</option>
+    <option value="french">French Massage</option>
+    <option value="combo">Bali × French Combination</option>
+</select>
+
+<div class="timer" id="timer">60:00</div>
+
+<button onclick="startTimer()">START</button>
+<button onclick="prevStep()">PREVIOUS</button>
+<button onclick="nextStep()">NEXT</button>
+<button onclick="resetAll()">RESET</button>
+
+<div class="box">
+    <div class="step-title" id="stepTitle">Siap Memulai</div>
+    <div id="stepText">Atur posisi klien dan suasana ruangan.</div>
+</div>
+
+</div>
+
+<script>
+let timerInterval = null;
+let totalSeconds = 0;
+let currentStep = 0;
+let steps = [];
+
+function getSteps(type) {
+    if (type === "bali") {
+        return [
+            { title: "Pembukaan Bali (10%)", text: "Sentuhan lembut di punggung dan bahu." },
+            { title: "Tekanan Dalam (35%)", text: "Tekanan ibu jari di punggung dan pinggang." },
+            { title: "Titik Terapi (35%)", text: "Fokus bahu, leher, dan kaki." },
+            { title: "Penutupan (20%)", text: "Sentuhan perlahan untuk relaksasi." }
+        ];
+    }
+
+    if (type === "french") {
+        return [
+            { title: "Pembukaan Relaksasi", text: "Gerakan panjang dan lembut." },
+            { title: "French Flow", text: "Gerakan mengalir seluruh tubuh." },
+            { title: "Pelepasan Otot", text: "Tekanan sedang di area tegang." },
+            { title: "Penutupan Halus", text: "Gerakan ringan penutup." }
+        ];
+    }
+
+    return [
+        { title: "Pembukaan", text: "Napas dan sentuhan ringan." },
+        { title: "French Massage", text: "Gerakan relaksasi mengalir." },
+        { title: "Bali Terapi", text: "Tekanan dalam titik terapi." },
+        { title: "Penutupan", text: "Sentuhan lembut penutup." }
+    ];
+}
+
+function startTimer() {
+    let minutes = parseInt(document.getElementById("duration").value);
+    let type = document.getElementById("massageType").value;
+
+    if (isNaN(minutes) || minutes <= 0) {
+        alert("Masukkan durasi yang benar");
+        return;
+    }
+
+    totalSeconds = minutes * 60;
+    steps = getSteps(type);
+    currentStep = 0;
+    updateStep();
+    updateTimer();
+
+    if (timerInterval) clearInterval(timerInterval);
+
+    timerInterval = setInterval(() => {
+        totalSeconds--;
+        updateTimer();
+        autoChangeStep(minutes);
+
+        if (totalSeconds <= 0) {
+            clearInterval(timerInterval);
+            document.getElementById("stepTitle").innerText = "Sesi Selesai";
+            document.getElementById("stepText").innerText = "Biarkan klien beristirahat.";
+        }
+    }, 1000);
+}
+
+function autoChangeStep(totalMinutes) {
+    let elapsed = totalMinutes * 60 - totalSeconds;
+    let stepDuration = Math.floor((totalMinutes * 60) / steps.length);
+    currentStep = Math.min(Math.floor(elapsed / stepDuration), steps.length - 1);
+    updateStep();
+}
+
+function updateTimer() {
+    let m = Math.floor(totalSeconds / 60);
+    let s = totalSeconds % 60;
+    document.getElementById("timer").innerText = m + ":" + (s < 10 ? "0" : "") + s;
+}
+
+function updateStep() {
+    document.getElementById("stepTitle").innerText = steps[currentStep].title;
+    document.getElementById("stepText").innerText = steps[currentStep].text;
+}
+
+function nextStep() {
+    if (currentStep < steps.length - 1) {
+        currentStep++;
+        updateStep();
+    }
+}
+
+function prevStep() {
+    if (currentStep > 0) {
+        currentStep--;
+        updateStep();
+    }
+}
+
+function resetAll() {
+    clearInterval(timerInterval);
+    document.getElementById("timer").innerText = "00:00";
+    document.getElementById("stepTitle").innerText = "Siap Memulai";
+    document.getElementById("stepText").innerText = "Atur posisi klien dan suasana.";
+}
+</script>
+
+</body>
+</html>
